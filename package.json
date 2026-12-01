@@ -1,0 +1,13 @@
+{
+  "name": "x402-code-audit-desk",
+  "version": "1.0.0",
+  "description": "Dependency-free x402 micro-API and developer QA tools",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node x402_micro_api.mjs",
+    "test": "node --test *.test.mjs && python3 -m unittest discover -s . -p 'test_*.py'"
+  }
+}
