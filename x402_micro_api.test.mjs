@@ -314,4 +314,23 @@ test("free health and discovery reflect the canonical public offers", async (t) 
     const input = entry.extensions.bazaar.info.input;
     assert.equal((await post(origin, path, input.body)).status, 402);
   }
+  const paycheck = await (await fetch(`${origin}/.well-known/paycheck.json`)).json();
+  assert.deepEqual(paycheck.payTo, PAY_TO);
+  for (const [i, path] of [SOLIDITY, I18N, CSV, PROMPT, DIFF].entries()) {
+    assert.equal(paycheck.requests[path].method, "POST");
+    assert.equal(paycheck.tests[path].length, 1);
+    const { modern: terms } = await offer(origin, path);
+    const paid = await post(origin, path, paycheck.tests[path][0].body, modern(terms, 900 + i));
+    assert.equal(paid.status, 200);
+  }
+  const llms = await fetch(`${origin}/llms.txt`);
+  assert.equal(llms.status, 200);
+  assert.match(await llms.text(), /x402 Code Audit Desk/);
+  const oas = await (await fetch(`${origin}/openapi.json`)).json();
+  assert.equal(oas.openapi, "3.1.0");
+  assert.deepEqual(oas.paths["/health"].get.security, []);
+  assert.equal(oas.paths[SOLIDITY].post["x-payment-info"].price.amount, "0.050000");
+  const bareProbe = await fetch(origin + SOLIDITY, { method: "POST" });
+  assert.equal(bareProbe.status, 402);
+  await bareProbe.arrayBuffer();
 });
